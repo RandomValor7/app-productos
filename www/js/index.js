@@ -1,29 +1,33 @@
-/**
-    Licensed to the Apache Software Foundation (ASF) under one
-    or more contributor license agreements.  See the NOTICE file
-    distributed with this work for additional information
-    regarding copyright ownership.  The ASF licenses this file
-    to you under the Apache License, Version 2.0 (the
-    "License"); you may not use this file except in compliance
-    with the License.  You may obtain a copy of the License at
+const formulario = document.getElementById('formulario');
+const lista = document.getElementById('lista');
 
-        http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing,
-    software distributed under the License is distributed on an
-    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-    KIND, either express or implied.  See the License for the
-    specific language governing permissions and limitations
-    under the License.
-*/
-
-// Wait for the deviceready event before using any of Cordova's device APIs.
-// See https://cordova.apache.org/docs/en/latest/cordova/events/events.html#deviceready
-document.addEventListener('deviceready', onDeviceReady, false);
-
-function onDeviceReady() {
-    // Cordova is now initialized. Have fun!
-
-    console.log('Running cordova-' + cordova.platformId + '@' + cordova.version);
-    document.getElementById('deviceready').classList.add('ready');
+// esta es la logica para recuperar los productos guardados en el dispositivo
+let productos = JSON.parse(localStorage.getItem('productos')) || [];
+function guardar() {
+    localStorage.setItem('productos', JSON.stringify(productos));
 }
+
+function mostrar() {
+    lista.innerHTML = '';
+    productos.forEach(function (p) {
+        const item = document.createElement('li');
+        item.textContent = p.nombre + ' - $' + p.precio + ' x ' + p.cantidad;
+        lista.appendChild(item);
+    });
+}
+
+formulario.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const nombre = document.getElementById('nombre').value.trim();
+    if (!nombre) return;
+    productos.push({
+        nombre: nombre,
+        precio: Number(document.getElementById('precio').value),
+        cantidad: Number(document.getElementById('cantidad').value)
+    });
+    guardar();
+    formulario.reset();
+    mostrar();
+});
+
+mostrar();
